@@ -44,22 +44,28 @@ Lessons and homework for the Boot.dev "Learn HTTP Servers" course in Golang, com
     cp .env.example .env
     ```
 
-    Then (on macOS, no password needed) set the `DATABASE_CONNECTION_STRING` to:
+    Then (on macOS, no password needed) set the `DB_URL` to:
 
     ```plaintext
-    export DATABASE_CONNECTION_STRING="postgres://username:@localhost:5432/chirpy"
+    export DB_URL="postgres://username:@localhost:5432/chirpy?sslmode=disable"
     ```
 
     Test the migration string (`exit` or `\q` to quit once validated):
 
     ```shell
-    psql $DATABASE_CONNECTION_STRING
+    psql $DB_URL
     ```
 
 ### Go and DBMS Setup
 
 1. Download and install [Go 1.27.4 for macOS (ARM64)](https://go.dev/dl/go1.27.4.darwin-arm64.pkg)
-2. Use Go 1.27 to install the [Goose](https://github.com/pressly/goose) DBMS:
+2. Download required 3rd party Go modules specified in [`go.mod`](./go.mod):
+
+    ```shell
+    go mod download
+    ```
+
+3. Use Go 1.27 to install the [Goose](https://github.com/pressly/goose) DBMS:
 
     ```shell
     go install github.com/pressly/goose/v3/cmd/goose@latest
@@ -68,7 +74,7 @@ Lessons and homework for the Boot.dev "Learn HTTP Servers" course in Golang, com
     goose -version
     ```
 
-3. Use Goose to run up DB migrations (in [`sql/schema`](./sql/schema/) dir):
+4. Use Goose to run up DB migrations (in [`sql/schema`](./sql/schema/) dir):
 
     ```shell
     # cd sql/schema if not already
@@ -80,6 +86,15 @@ Lessons and homework for the Boot.dev "Learn HTTP Servers" course in Golang, com
     ```shell
     psql $DATABASE_CONNECTION_STRING
     \dt
+    ```
+
+5. Use Go 1.27 to install the [SQLC](https://sqlc.dev/) SQL -> Go code gen tool:
+
+    ```shell
+    go install github.com/sqlc-dev/sqlc/cmd/sqlc@latest
+
+    # Validate success
+    sqlc version
     ```
 
 ## Getting Started
@@ -96,13 +111,22 @@ Lessons and homework for the Boot.dev "Learn HTTP Servers" course in Golang, com
 Keep Go and Homebrew for ongoing learning.
 
 1. `CTRL + C` to stop the backend server
-2. Use Goose to run `down` migrations (in [`sql/schema`](./sql/schema/) dir)
+
+2. Remove the SQLC executable (`go install` puts the SQLC executable in `$(go env GOBIN)`)
+
+    ```shell
+    rm "$(go env GOBIN)/sqlc"
+    # Or if not found
+    rm "$(go env GOPATH)/bin/sqlc"
+    ```
+
+3. Use Goose to run `down` migrations (in [`sql/schema`](./sql/schema/) dir)
 
     ```shell
     goose postgres $DATABASE_CONNECTION_STRING down
     ```
 
-3. Remove the Goose DBSM executable (`go install` puts the goose executable in `$(go env GOBIN)`):
+4. Remove the Goose DBSM executable (`go install` puts the goose executable in `$(go env GOBIN)`):
 
     ```shell
     rm "$(go env GOBIN)/goose"
@@ -110,13 +134,13 @@ Keep Go and Homebrew for ongoing learning.
     rm "$(go env GOPATH)/bin/goose"
     ```
 
-4. Use Homebrew to stop the Postgres service:
+5. Use Homebrew to stop the Postgres service:
 
     ```shell
     brew services stop postgresql@15
     ```
 
-5. Uninstall Postgres v15
+6. Uninstall Postgres v15
 
     ```shell
     brew uninstall postgresql@15
