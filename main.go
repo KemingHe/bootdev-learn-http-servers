@@ -75,7 +75,7 @@ func main() {
 
 	// Admin
 	sMux.HandleFunc("GET "+adminPref+"/metrics", apiCfg.handleMetricsLookup)
-	sMux.HandleFunc("POST "+adminPref+"/reset", apiCfg.handleMetricsReset)
+	sMux.HandleFunc("POST "+adminPref+"/reset", apiCfg.handleDataReset)
 
 	// API
 	sMux.HandleFunc("GET "+apiPref+"/healthz", handleReadiness)

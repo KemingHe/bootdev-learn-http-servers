@@ -43,11 +43,18 @@ func (cfg *apiConfig) handleMetricsLookup(
 	w.Write([]byte(data))
 }
 
-func (cfg *apiConfig) handleMetricsReset(
+func (cfg *apiConfig) handleDataReset(
 	w http.ResponseWriter,
 	req *http.Request,
 ) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	if cfg.platform != "dev" {
+		w.WriteHeader(http.StatusForbidden)
+		log.Println("Current environment does not support data reset")
+		w.Write([]byte(http.StatusText(http.StatusForbidden)))
+		return
+	}
+	// Onwards, is dev platform, proceed with full data reset
 	w.WriteHeader(http.StatusOK)
 	cfg.fileserverHits.Store(0)
 	log.Printf("Reset fileserverHits to %d", cfg.fileserverHits.Load())
