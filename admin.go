@@ -5,9 +5,12 @@ import (
 	"log"
 	"net/http"
 	"sync/atomic"
+
+	"github.com/KemingHe/bootdev-learn-http-servers/internal/database"
 )
 
 type apiConfig struct {
+	dbQueries      *database.Queries
 	fileserverHits atomic.Int32
 }
 
