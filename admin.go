@@ -10,6 +10,7 @@ import (
 )
 
 type apiConfig struct {
+	platform       string
 	dbQueries      *database.Queries
 	fileserverHits atomic.Int32
 }
